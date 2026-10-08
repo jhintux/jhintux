@@ -1,4 +1,4 @@
-use crate::components::{Loading, Error, SectionLabel};
+use crate::components::{Loading, Error, SectionLabel, PageHead, PageMeta};
 use crate::utils::scroll_to_id;
 use crate::contentful::{fetch_projects, fetch_tils};
 use crate::views::{ExperienceSection, ProjectsSection, TilsSection};
@@ -110,6 +110,13 @@ pub fn Home() -> Element {
     let tils = use_resource(|| fetch_tils(None, None));
 
     rsx! {
+        PageHead {
+            meta: PageMeta::website(
+                "Jhintux — Fullstack Engineer",
+                "Building backend systems in Rust & Java with a crypto background. Portfolio of Eduardo (Jhintux).",
+                "/",
+            ),
+        }
         main {
             HeroSection {}
             match &*projects.read() {

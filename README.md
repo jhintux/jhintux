@@ -23,3 +23,8 @@
     <summary><h2 style="display: inline-block">Visit my <a href="https://jhintux.vercel.app/">portfolio</a></h2></summary>
   </ul>
 </div>
+
+<p align="center">
+  <strong>Learn</strong> (money &amp; crypto frameworks): <a href="https://jhintux.vercel.app/learn">/learn</a><br/>
+  Setup: <code>docs/publishing-workflow.md</code> · Series plan: <code>docs/content-series-timeline.md</code>
+</p>

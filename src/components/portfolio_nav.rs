@@ -2,7 +2,7 @@ use crate::route::Route;
 use crate::utils::scroll_to_id;
 use dioxus::prelude::*;
 
-const NAV_LINKS: &[&str] = &["about", "projects", "experience", "TILs"];
+const NAV_LINKS: &[&str] = &["about", "projects", "experience", "TILs", "learn"];
 
 #[component]
 pub fn PortfolioNav() -> Element {
@@ -17,6 +17,13 @@ pub fn PortfolioNav() -> Element {
         Route::TilDetail { .. } => "TILs".to_string(),
         Route::Experience {} => "experience".to_string(),
         Route::Tils {} => "TILs".to_string(),
+        Route::Learn {} | Route::LearnSeries { .. } | Route::LearnArticle { .. } => {
+            "learn".to_string()
+        }
+        Route::AdminLogin {}
+        | Route::AdminLearn {}
+        | Route::AdminLearnNew {}
+        | Route::AdminLearnEdit { .. } => String::new(),
     };
 
     rsx! {
@@ -26,7 +33,7 @@ pub fn PortfolioNav() -> Element {
                 class: "flex items-center justify-between px-4 py-4 sm:px-8",
                 button {
                     class: "text-base font-semibold tracking-tight text-zinc-900 cursor-pointer dark:text-zinc-100",
-                    onclick: move |_| {nav.push(Route::Home {}); },
+                    onclick: move |_| { nav.push(Route::Home {}); },
                     "JT"
                 }
                 div { class: "hidden md:flex items-center gap-8",
@@ -40,10 +47,15 @@ pub fn PortfolioNav() -> Element {
                             onclick: {
                                 let link = link.to_string();
                                 move |_| {
-                                    *home_active.write() = link.clone();
-                                    nav.push(Route::Home {});
-                                    let id = link.clone();
-                                    scroll_to_id(&id);
+                                    if link == "learn" {
+                                        nav.push(Route::Learn {});
+                                        *mobile_menu_open.write() = false;
+                                    } else {
+                                        *home_active.write() = link.clone();
+                                        nav.push(Route::Home {});
+                                        scroll_to_id(&link);
+                                        *mobile_menu_open.write() = false;
+                                    }
                                 }
                             },
                             "{link}"
@@ -94,11 +106,15 @@ pub fn PortfolioNav() -> Element {
                                 onclick: {
                                     let link = link.to_string();
                                     move |_| {
-                                        *home_active.write() = link.clone();
-                                        nav.push(Route::Home {});
-                                        let id = link.clone();
-                                        scroll_to_id(&id);
-                                        *mobile_menu_open.write() = false;
+                                        if link == "learn" {
+                                            nav.push(Route::Learn {});
+                                            *mobile_menu_open.write() = false;
+                                        } else {
+                                            *home_active.write() = link.clone();
+                                            nav.push(Route::Home {});
+                                            scroll_to_id(&link);
+                                            *mobile_menu_open.write() = false;
+                                        }
                                     }
                                 },
                                 "{link}"

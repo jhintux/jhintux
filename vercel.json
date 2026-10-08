@@ -1,15 +1,11 @@
 {
-    "version": 2,
-    "builds": [
-        {
-            "src": "/target/dx/jhintux/release/web/**",
-            "use": "@vercel/static"
-        }
-    ],
-    "routes": [
-        {
-            "src": "/(.*)",
-            "dest": "/target/dx/jhintux/release/web/public/$1"
-        }
-    ]
+  "version": 2,
+  "buildCommand": "dx bundle --web --ssg && mkdir -p target/dx/jhintux/release/web/public && cp assets/robots.txt assets/sitemap.xml target/dx/jhintux/release/web/public/ 2>/dev/null || true",
+  "outputDirectory": "target/dx/jhintux/release/web/public",
+  "routes": [
+    { "src": "/robots.txt", "dest": "/robots.txt" },
+    { "src": "/sitemap.xml", "dest": "/sitemap.xml" },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
 }
