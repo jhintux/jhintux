@@ -42,6 +42,8 @@ fn App() -> Element {
 
         {
             google_fonts!([
+                ("Manrope", wght = ["400", "800"]),
+                ("IBM Plex Mono", wght = ["600"]),
                 ("DM Sans", wght = ["300", "400", "500"]),
                 ("DM Mono", wght = ["400", "500"]),
             ])

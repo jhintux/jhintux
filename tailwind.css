@@ -15,6 +15,16 @@ Based on MIT-licensed code from shadcn: https://github.com/shadcn-ui/ui
 */
 
 :root {
+    /* JHINTUX foundations. Source: Figma file ZqaPwGqXJzWYiO345ofm91, frame 2:12. See .cursor/skills/jhintux-brand/SKILL.md */
+    --jh-ink: #11120f;
+    --jh-forest: #4e6851;
+    --jh-sand: #dcc9a9;
+    --jh-brick: #b83a2d;
+    --jh-paper: #f4efe6;
+    --jh-clay: #e8d8c9;
+    --jh-slate: #4b607f;
+    --jh-ember: #f3701e;
+
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -124,6 +134,18 @@ Based on MIT-licensed code from shadcn: https://github.com/shadcn-ui/ui
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    --color-ink: var(--jh-ink);
+    --color-forest: var(--jh-forest);
+    --color-sand: var(--jh-sand);
+    --color-brick: var(--jh-brick);
+    --color-paper: var(--jh-paper);
+    --color-clay: var(--jh-clay);
+    --color-slate: var(--jh-slate);
+    --color-ember: var(--jh-ember);
+    --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    --font-brand-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --radius-swatch: 10px;
     
     /* Animation definitions */
     --animate-slide-in-from-right: slide-in-from-right 0.2s ease-out;
