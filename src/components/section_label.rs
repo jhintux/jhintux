@@ -4,8 +4,7 @@ use dioxus::prelude::*;
 fn CmsBadge() -> Element {
     rsx! {
         span {
-            class: "inline-flex items-center gap-1.5 text-xs px-2 py-1 bg-zinc-50 border border-zinc-200 rounded-md text-zinc-400 font-normal float-right dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-500",
-            span { class: "w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" }
+            class: "inline-flex items-center rounded-full bg-forest px-3 py-1 font-brand-mono text-[13px] font-semibold uppercase tracking-[2.4px] text-paper",
             "CMS managed"
         }
     }
@@ -21,8 +20,8 @@ pub struct SectionLabelProps {
 #[component]
 pub fn SectionLabel(props: SectionLabelProps) -> Element {
     rsx! {
-        div { class: "flex items-center justify-between mb-6",
-            span { class: "text-xs tracking-widest uppercase text-zinc-400 font-medium dark:text-zinc-500",
+        div { class: "flex flex-wrap items-center justify-between gap-3",
+            span { class: "font-brand-mono text-base font-semibold uppercase tracking-[2.4px] text-forest",
                 {props.children}
             }
             if props.cms {
