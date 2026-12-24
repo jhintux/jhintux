@@ -203,6 +203,16 @@ pub fn fetch_article(
     }
 }
 
+/// Whether any lesson is publicly readable: published, in a published series.
+pub async fn has_published_articles() -> dioxus::Result<bool> {
+    let rows = get_json::<Vec<serde_json::Value>>(
+        "articles?select=id,series!inner(id)&published=eq.true&series.published=eq.true&limit=1",
+        None,
+    )
+    .await?;
+    Ok(!rows.is_empty())
+}
+
 pub fn fetch_all_articles_admin(
     access_token: String,
 ) -> impl Future<Output = dioxus::Result<Vec<Article>>> {

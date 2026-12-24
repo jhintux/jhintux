@@ -1,5 +1,5 @@
 mod brand;
-pub use brand::{button_class, BrandButton, BrandLink, ButtonKind, HoverCaption, SECTION_CLASS};
+pub use brand::{button_class, BrandButton, BrandLink, ButtonKind, SECTION_CLASS, TEXT_LINK_CLASS};
 
 mod footer;
 pub use footer::Footer;

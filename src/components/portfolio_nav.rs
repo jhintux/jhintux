@@ -1,15 +1,16 @@
 use crate::components::{BrandButton, ButtonKind};
 use crate::route::Route;
+use crate::supabase::has_published_articles;
 use crate::utils::scroll_to_id;
 use dioxus::prelude::*;
 
-const NAV_LINKS: &[&str] = &["about", "projects", "experience", "TILs", "learn"];
+const NAV_LINKS: &[&str] = &["about", "projects", "experience", "TILs"];
 
 fn nav_link_class(active: bool) -> &'static str {
     if active {
         "font-brand-mono text-sm font-semibold uppercase tracking-[2.4px] text-ink"
     } else {
-        "font-brand-mono text-sm font-semibold uppercase tracking-[2.4px] text-forest transition-colors duration-150 hover:text-ember"
+        "font-brand-mono text-sm font-semibold uppercase tracking-[2.4px] text-forest transition-colors duration-150 hover:text-ink hover:underline hover:decoration-ember hover:decoration-2 hover:underline-offset-4"
     }
 }
 
@@ -19,6 +20,14 @@ pub fn PortfolioNav() -> Element {
     let route = use_route::<Route>();
     let mut home_active = use_signal(|| "about".to_string());
     let mut mobile_menu_open = use_signal(|| false);
+    // "learn" joins the menu once there is a lesson to read. On error it stays out.
+    let has_lessons = use_resource(has_published_articles);
+    let show_learn = matches!(&*has_lessons.read(), Some(Ok(true)));
+    let links: Vec<&'static str> = NAV_LINKS
+        .iter()
+        .copied()
+        .chain(show_learn.then_some("learn"))
+        .collect();
 
     let highlight = match route {
         Route::Home {} => home_active(),
@@ -46,7 +55,7 @@ pub fn PortfolioNav() -> Element {
                     "JT"
                 }
                 div { class: "hidden items-center gap-8 md:flex",
-                    for link in NAV_LINKS.iter().copied() {
+                    for link in links.iter().copied() {
                         button {
                             class: nav_link_class(highlight == link),
                             onclick: {
@@ -101,12 +110,12 @@ pub fn PortfolioNav() -> Element {
             if mobile_menu_open() {
                 div { class: "border-t border-clay px-6 pb-4 pt-3 md:hidden",
                     div { class: "flex flex-col gap-2",
-                        for link in NAV_LINKS.iter().copied() {
+                        for link in links.iter().copied() {
                             button {
                                 class: if highlight == link {
                                     "rounded-full bg-forest px-3 py-2 text-left font-brand-mono text-sm font-semibold uppercase tracking-[2.4px] text-paper"
                                 } else {
-                                    "rounded-full px-3 py-2 text-left font-brand-mono text-sm font-semibold uppercase tracking-[2.4px] text-forest hover:text-ember"
+                                    "rounded-full px-3 py-2 text-left font-brand-mono text-sm font-semibold uppercase tracking-[2.4px] text-forest hover:text-ink hover:underline hover:decoration-ember hover:decoration-2 hover:underline-offset-4"
                                 },
                                 onclick: {
                                     let link = link.to_string();

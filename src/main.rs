@@ -18,21 +18,24 @@ const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 
 fn main() {
     dioxus::LaunchBuilder::new()
-        .with_cfg(server_only! {
-            dioxus::server::ServeConfig::builder()
-                .incremental(
-                    dioxus::server::IncrementalRendererConfig::new()
-                        .static_dir(
-                            std::env::current_exe()
-                                .unwrap()
-                                .parent()
-                                .unwrap()
-                                .join("public"),
-                        )
-                        .clear_cache(false),
-                )
-                .enable_out_of_order_streaming()
-        })
+        .with_cfg(server_only! {{
+            let config = dioxus::server::ServeConfig::builder().enable_out_of_order_streaming();
+            // Only release builds (`dx bundle --ssg`) write pages to disk. In `dx serve` those
+            // files outlive code changes and shadow nested routes.
+            #[cfg(not(debug_assertions))]
+            let config = config.incremental(
+                dioxus::server::IncrementalRendererConfig::new()
+                    .static_dir(
+                        std::env::current_exe()
+                            .unwrap()
+                            .parent()
+                            .unwrap()
+                            .join("public"),
+                    )
+                    .clear_cache(false),
+            );
+            config
+        }})
         .launch(App);
 }
 

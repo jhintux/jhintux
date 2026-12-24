@@ -29,7 +29,7 @@ Defined in `tailwind.css`. Use the utilities, not hex in components.
 | paper | `#f4efe6` | Page background, default card, button label on fills |
 | clay | `#e8d8c9` | Default card border, default chip |
 | slate | `#4b607f` | Default input border, slate badge |
-| ember | `#f3701e` | Link hover, ember badge |
+| ember | `#f3701e` | Link hover underline, ember badge fill. Never text on paper: contrast is about 2.5:1 |
 
 Utilities: `bg-sand`, `text-forest`, `border-clay`, and the same pattern for the rest. Also `font-display` (Manrope), `font-brand-mono` (IBM Plex Mono), `rounded-swatch` (10px). `bg-slate` is this brand color. Do not use `slate-500` or any other numbered slate step.
 
@@ -44,7 +44,7 @@ Fonts load in `src/main.rs`. Body copy still uses DM Sans until a page is restyl
 | Headline | Manrope ExtraBold | 48px | ink | Project title |
 | Description | Manrope Regular | 22px | forest | One or two sentences |
 | Eyebrow | IBM Plex Mono SemiBold | 16px | forest | Uppercase, `tracking-[2.4px]`. Sheet sections use `A / COLOR TOKENS` |
-| Meta | IBM Plex Mono SemiBold | 13–15px | forest, brick, or ember | `CARD / PAPER + CLAY`. Brick for errors. Ember for hover captions |
+| Meta | IBM Plex Mono SemiBold | 13–15px | forest or brick | Dates, levels, labels. Brick for errors |
 | Swatch label | IBM Plex Mono SemiBold | 13px | ink | Name, then the hex on a second line |
 
 Foundations page padding is 72px. Stacked sections gap 48px.
@@ -69,14 +69,16 @@ Inputs, paper fill, `rounded-lg`:
 
 Cards, `rounded-xl`:
 
-- Default: `bg-paper border border-clay`. Title ink, body forest, meta forest mono: `CARD / PAPER + CLAY`
-- Elevated, for a featured project: `bg-sand`. Meta: `CARD / SAND SURFACE`
+- Default: `bg-paper border border-clay`. Title ink, body forest, meta forest mono
+- Elevated, for a featured project: `bg-sand`
 
-Badges are pills (`rounded-full`) with paper text: `bg-brick`, `bg-forest`, `bg-slate`, `bg-ember`.
+Badges are pills (`rounded-full`) with paper text: `bg-brick`, `bg-forest`, `bg-slate`. `bg-ember` takes ink text.
 
 Chips are pills. Default: `bg-clay text-ink`. Selected: `bg-forest text-paper`.
 
-Links: ink, hover ember. Caption under a hovered link: `HOVER / EMBER` in ember mono.
+Links: ink, with an ember underline on hover. Use `TEXT_LINK_CLASS` from `src/components/brand.rs`.
+
+Labels on the sheet such as `CARD / PAPER + CLAY`, `CARD / SAND SURFACE` and `HOVER / EMBER` name the specimen. Never print them on the site.
 
 ## Refactor a surface
 
@@ -87,9 +89,9 @@ Links: ink, hover ember. Caption under a hovered link: `HOVER / EMBER` in ember 
 5. `SectionLabel` becomes the forest mono eyebrow.
 6. `PortfolioTag` becomes a chip (`bg-clay text-ink`), not a per-technology color.
 7. A featured project uses the elevated sand card. Other projects use the paper + clay card.
-8. Leave `/admin-*` and `.learn-md` alone until those frames exist.
+8. Leave `/admin-*` alone until those frames exist. The public Learn pages and `.learn-md` already follow this guide.
 
-Order: body and `PortfolioNav`, then `SectionLabel`, `PortfolioTag`, `Footer`, then `src/views/home.rs`, then `src/views/projects.rs`. `Projects()` is empty. Home already renders `ProjectCard` from Contentful.
+Order: body and `PortfolioNav`, then `SectionLabel`, `PortfolioTag`, `Footer`, then `src/views/home.rs`, then `src/views/projects.rs`. Home and `/projects` render `ProjectCard` from Contentful.
 
 ## Project previews
 

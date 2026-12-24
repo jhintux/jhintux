@@ -177,7 +177,7 @@ Based on MIT-licensed code from shadcn: https://github.com/shadcn-ui/ui
 .learn-md h2,
 .learn-md h3,
 .learn-md h4 {
-    font-weight: 600;
+    font-weight: 800;
     letter-spacing: -0.02em;
     margin-top: 1.75em;
     margin-bottom: 0.6em;
@@ -192,24 +192,28 @@ Based on MIT-licensed code from shadcn: https://github.com/shadcn-ui/ui
     margin: 0.9em 0;
     padding-left: 1.4em;
 }
+.learn-md ul { list-style: disc; }
+.learn-md ol { list-style: decimal; }
 .learn-md li { margin: 0.35em 0; }
 .learn-md blockquote {
     margin: 1.2em 0;
     padding: 0.6em 1em;
-    border-left: 3px solid #d4d4d8;
-    color: #52525b;
-    background: #fafafa;
+    border-left: 3px solid var(--jh-forest);
+    color: var(--jh-forest);
+    background: transparent;
     border-radius: 0 0.5rem 0.5rem 0;
 }
 .learn-md a {
-    color: #2563eb;
+    color: var(--jh-ink);
     text-decoration: underline;
+    text-decoration-color: var(--jh-ember);
+    text-decoration-thickness: 2px;
     text-underline-offset: 2px;
 }
 .learn-md code {
-    font-family: "DM Mono", ui-monospace, monospace;
+    font-family: var(--font-brand-mono);
     font-size: 0.9em;
-    background: #f4f4f5;
+    background: var(--jh-clay);
     padding: 0.15em 0.4em;
     border-radius: 0.35rem;
 }
@@ -217,8 +221,8 @@ Based on MIT-licensed code from shadcn: https://github.com/shadcn-ui/ui
     overflow-x: auto;
     padding: 1rem;
     border-radius: 0.75rem;
-    background: #18181b;
-    color: #fafafa;
+    background: var(--jh-ink);
+    color: var(--jh-paper);
     margin: 1.2em 0;
 }
 .learn-md pre code {
@@ -228,7 +232,7 @@ Based on MIT-licensed code from shadcn: https://github.com/shadcn-ui/ui
 }
 .learn-md hr {
     border: none;
-    border-top: 1px solid #e4e4e7;
+    border-top: 1px solid var(--jh-clay);
     margin: 2em 0;
 }
 .learn-md table {
@@ -239,19 +243,7 @@ Based on MIT-licensed code from shadcn: https://github.com/shadcn-ui/ui
 }
 .learn-md th,
 .learn-md td {
-    border: 1px solid #e4e4e7;
+    border: 1px solid var(--jh-clay);
     padding: 0.5em 0.75em;
     text-align: left;
-}
-@media (prefers-color-scheme: dark) {
-    .learn-md blockquote {
-        border-left-color: #52525b;
-        color: #a1a1aa;
-        background: #18181b;
-    }
-    .learn-md a { color: #60a5fa; }
-    .learn-md code { background: #27272a; }
-    .learn-md hr { border-top-color: #3f3f46; }
-    .learn-md th,
-    .learn-md td { border-color: #3f3f46; }
 }

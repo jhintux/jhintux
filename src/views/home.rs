@@ -1,5 +1,5 @@
 use crate::components::{
-    button_class, BrandButton, BrandLink, ButtonKind, Error, HoverCaption, Loading, PageHead,
+    button_class, BrandButton, BrandLink, ButtonKind, Error, Loading, PageHead,
     PageMeta, PortfolioTag, SectionLabel, SECTION_CLASS,
 };
 use crate::contentful::{fetch_projects, fetch_tils};
@@ -89,10 +89,9 @@ fn ContactSection() -> Element {
                         p { class: "font-brand-mono text-[13px] font-semibold uppercase tracking-[2.4px] text-forest",
                             "{label}"
                         }
-                        p { class: "mt-3 break-words font-display text-base font-semibold text-ink group-hover:text-ember",
+                        p { class: "mt-3 break-words font-display text-base font-semibold text-ink group-hover:underline group-hover:decoration-ember group-hover:decoration-2 group-hover:underline-offset-4",
                             "{value}"
                         }
-                        HoverCaption {}
                     }
                 }
             }

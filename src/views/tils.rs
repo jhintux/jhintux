@@ -1,5 +1,5 @@
 use crate::components::{Error, Loading, PortfolioTag, SectionLabel, SECTION_CLASS};
-use crate::contentful::{fetch_til, Til};
+use crate::contentful::{fetch_til, fetch_tils, Til};
 use crate::route::Route;
 use dioxus::prelude::*;
 
@@ -53,7 +53,7 @@ fn TilRow(til: Til) -> Element {
                     line { x1: "5", y1: "12", x2: "19", y2: "12" }
                     polyline { points: "12 5 19 12 12 19" }
                 }
-                span { class: "break-words font-display text-xl font-extrabold leading-snug text-ink group-hover:text-ember", "{til.title}" }
+                span { class: "break-words font-display text-xl font-extrabold leading-snug text-ink group-hover:underline group-hover:decoration-ember group-hover:decoration-2 group-hover:underline-offset-4", "{til.title}" }
             }
             div { class: "flex flex-wrap items-center gap-2 sm:gap-3 sm:shrink-0 sm:ml-4",
                 for tag in til.tags.iter() {
@@ -98,7 +98,7 @@ pub fn TilDetail(id: String) -> Element {
     });
 
     rsx! {
-        main { class: "px-6 py-12 md:px-[72px]",
+        div { class: "px-6 py-12 md:px-[72px]",
             match &*til_resource.read() {
                 Some(Ok(til)) => rsx! {
                     section { class: "mx-auto flex max-w-3xl flex-col gap-8",
@@ -127,8 +127,8 @@ pub fn TilDetail(id: String) -> Element {
                         }
                     }
                 },
-                Some(Err(e)) => rsx! { Error { error: e.to_string() } },
-                None => rsx! { Loading {} },
+                Some(Err(e)) => rsx! { Error { error: e.to_string(), inline: true } },
+                None => rsx! { Loading { inline: true } },
             }
         }
     }
@@ -136,5 +136,13 @@ pub fn TilDetail(id: String) -> Element {
 
 #[component]
 pub fn Tils() -> Element {
-    rsx! {}
+    let tils = use_resource(|| fetch_tils(Some(100), None));
+
+    rsx! {
+        match &*tils.read() {
+            Some(Ok(tils)) => rsx! { TilsSection { tils: tils.clone() } },
+            Some(Err(e)) => rsx! { Error { error: e.to_string() } },
+            None => rsx! { Loading {} },
+        }
+    }
 }
