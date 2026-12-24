@@ -1,6 +1,6 @@
 use crate::components::{
-    button_class, BrandButton, BrandLink, ButtonKind, Error, HoverCaption, Loading, PortfolioTag,
-    SectionLabel, SECTION_CLASS,
+    button_class, BrandButton, BrandLink, ButtonKind, Error, HoverCaption, Loading, PageHead,
+    PageMeta, PortfolioTag, SectionLabel, SECTION_CLASS,
 };
 use crate::contentful::{fetch_projects, fetch_tils};
 use crate::utils::scroll_to_id;
@@ -115,6 +115,13 @@ pub fn Home() -> Element {
     let tils = use_resource(|| fetch_tils(None, None));
 
     rsx! {
+        PageHead {
+            meta: PageMeta::website(
+                "Jhintux — Fullstack Engineer",
+                "Building backend systems in Rust & Java with a crypto background. Portfolio of Eduardo (Jhintux).",
+                "/",
+            ),
+        }
         HeroSection {}
             match &*projects.read() {
                 Some(Ok(projects)) => rsx! { ProjectsSection { projects: projects.clone() } },

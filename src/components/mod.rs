@@ -18,3 +18,9 @@ pub use loading::Loading;
 
 mod error;
 pub use error::Error;
+
+mod markdown_body;
+pub use markdown_body::MarkdownBody;
+
+mod page_head;
+pub use page_head::{article_json_ld, PageHead, PageMeta};

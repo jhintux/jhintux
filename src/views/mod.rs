@@ -22,3 +22,11 @@ pub use experience::{Experience, ExperienceSection};
 
 mod tils;
 pub use tils::{TilDetail, Tils, TilsSection};
+
+mod learn;
+pub use learn::{Learn, LearnArticle, LearnSeries};
+
+pub mod admin;
+pub use admin::{
+    AdminLayout, AdminLearn, AdminLearnEdit, AdminLearnNew, AdminLogin,
+};
