@@ -113,6 +113,22 @@ pub fn article_json_ld(
     )
 }
 
+/// Quote a string for JSON inside a `<script>`: an escaped `<` cannot close the tag.
 fn json_escape(s: &str) -> String {
-    serde_json::to_string(s).unwrap_or_else(|_| "\"\"".into())
+    serde_json::to_string(s)
+        .unwrap_or_else(|_| "\"\"".into())
+        .replace('<', "\\u003c")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn json_ld_cannot_close_its_script_tag() {
+        let json_ld = article_json_ld("</script><script>alert(1)", "", "/learn/a/b", None);
+        assert!(!json_ld.contains('<'));
+        let parsed: serde_json::Value = serde_json::from_str(&json_ld).unwrap();
+        assert_eq!(parsed["headline"], "</script><script>alert(1)");
+    }
 }

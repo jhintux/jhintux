@@ -1,6 +1,6 @@
 # Unificar el portafolio: rediseño + Learn + publicación
 
-Estado: pendiente de aprobación.
+Estado: aprobado.
 
 ## Intención
 

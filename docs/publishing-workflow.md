@@ -9,7 +9,14 @@
 3. Apply schema: `./scripts/migrate.sh` (requires [Supabase CLI](https://supabase.com/docs/guides/cli); use `--dry-run` first if you want)
 4. Authentication → Providers → enable **Email**, and turn **off** “Confirm email” if you create users manually (avoids magic-link / OTP email limits)
 5. Authentication → Users → **Add user** → create your admin with email + password (Auto Confirm User)
-6. Add `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SITE_URL` in **Vercel → Project → Settings → Environment Variables** (Production + Preview) — do **not** put `SUPABASE_DB_URL` on Vercel
+6. Make yourself an admin. Dashboard → SQL Editor (without this the admin panel shows nothing and cannot save):
+
+   ```sql
+   insert into private.admins (user_id)
+   select id from auth.users where email = 'you@example.com';
+   ```
+7. Authentication → Sign In / Providers → turn **off** "Allow new users to sign up". Only listed admins can write, but nobody else needs an account.
+8. Add `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SITE_URL` in **Vercel → Project → Settings → Environment Variables** (Production + Preview) — do **not** put `SUPABASE_DB_URL` on Vercel
 
 ### 2. Vercel Deploy Hook (auto-rebuild on publish)
 
