@@ -56,19 +56,21 @@ For SSG / production builds, ensure `SUPABASE_URL` / `SUPABASE_ANON_KEY` / `SITE
 3. **New article** → pick series, title, slug, excerpt, meta description
 4. Write the body in **Markdown** (preview on the right)
 5. **Save draft** — no site rebuild
-6. **Publish** — sets `published = true` → webhook → Vercel runs `dx bundle --web --ssg`
-7. Wait ~2–5 minutes, then verify:
+6. **Publish** — sets `published = true` → webhook → Vercel runs `scripts/vercel-build.sh`
+7. Wait for the deployment to finish, then verify:
    - Page loads at `/learn/{series}/{slug}`
    - View Source shows `<title>` and `og:description`
    - [opengraph.xyz](https://www.opengraph.xyz/) shows the preview
 
-### Regenerate sitemap locally (optional)
+### Build the site locally
 
 ```bash
-./scripts/generate-sitemap.sh
+./scripts/vercel-build.sh
 ```
 
-Vercel builds also copy `assets/sitemap.xml` and `assets/robots.txt` into the static output. Prefer regenerating the sitemap after publishing a batch of articles (or as a CI step before deploy).
+The same script runs on Vercel. It stops with an error, and the site already online stays up, when Supabase cannot be read, the build fails, or a published page is missing from the result. It also writes a fresh `sitemap.xml` into the output.
+
+The first build on Vercel compiles `dx` from source, because the published binary needs a newer glibc than Vercel's image has. Later builds reuse it from `.vercel/cache`. The versions of `dx` and Rust are set at the top of the script; keep `dx` equal to the `dioxus` version in `Cargo.lock`.
 
 ---
 

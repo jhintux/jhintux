@@ -3,11 +3,11 @@
 # Usage:
 #   export SUPABASE_URL=...
 #   export SUPABASE_ANON_KEY=...
-#   export SITE_URL=https://jhintux.vercel.app
+#   export SITE_URL=https://www.jhintux.dev
 #   ./scripts/generate-sitemap.sh
 set -euo pipefail
 
-SITE_URL="${SITE_URL:-https://jhintux.vercel.app}"
+SITE_URL="${SITE_URL:-https://www.jhintux.dev}"
 SITE_URL="${SITE_URL%/}"
 OUT="${1:-assets/sitemap.xml}"
 
@@ -34,7 +34,7 @@ def get(path: str):
     with urllib.request.urlopen(req) as r:
         return json.load(r)
 
-urls = [f"{site}/", f"{site}/learn"]
+urls = [f"{site}{path}" for path in ("/", "/projects", "/experience", "/tils", "/learn")]
 series = get("series?select=id,slug&published=eq.true&order=sort_order.asc")
 for s in series:
     urls.append(f"{site}/learn/{s['slug']}")

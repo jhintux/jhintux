@@ -92,10 +92,8 @@ pub fn TilsSection(tils: Vec<Til>) -> Element {
 
 #[component]
 pub fn TilDetail(id: String) -> Element {
-    let til_resource = use_resource({
-        let id = id.clone();
-        move || fetch_til(id.clone())
-    });
+    // The static page starts with a placeholder id and gets the real one after hydration.
+    let til_resource = use_resource(use_reactive!(|id| fetch_til(id)));
 
     rsx! {
         div { class: "px-6 py-12 md:px-[72px]",

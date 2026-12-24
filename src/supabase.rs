@@ -16,7 +16,7 @@ pub fn site_url() -> String {
                 None
             }
         })
-        .unwrap_or_else(|| "https://jhintux.vercel.app".to_string())
+        .unwrap_or_else(|| "https://www.jhintux.dev".to_string())
 }
 
 fn env_or_compile(name: &str, compile_time: Option<&'static str>) -> dioxus::Result<String> {
@@ -184,23 +184,26 @@ pub fn fetch_articles_for_series(
     }
 }
 
-pub fn fetch_article(
-    series_slug: String,
-    article_slug: String,
-) -> impl Future<Output = dioxus::Result<(Series, Article)>> {
-    async move {
-        let series = fetch_series_by_slug(series_slug).await?;
-        let rows = get_json::<Vec<Article>>(
-            &format!(
-                "articles?series_id=eq.{}&slug=eq.{}&published=eq.true&select=*&limit=1",
-                series.id, article_slug
-            ),
-            None,
-        )
-        .await?;
-        let article = rows.into_iter().next().context("Article not found")?;
-        Ok((series, article))
-    }
+/// A lesson with what its page needs. `prev` and `next` are `(slug, title)`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Lesson {
+    pub series: Series,
+    pub article: Article,
+    pub prev: Option<(String, String)>,
+    pub next: Option<(String, String)>,
+}
+
+pub async fn fetch_lesson(series_slug: String, article_slug: String) -> dioxus::Result<Lesson> {
+    let series = fetch_series_by_slug(series_slug).await?;
+    let mut articles = fetch_articles_for_series(series.id.clone(), false, None).await?;
+    let index = articles
+        .iter()
+        .position(|a| a.slug == article_slug)
+        .context("Article not found")?;
+    let link = |a: &Article| (a.slug.clone(), a.title.clone());
+    let prev = index.checked_sub(1).and_then(|i| articles.get(i)).map(link);
+    let next = articles.get(index + 1).map(link);
+    Ok(Lesson { series, article: articles.swap_remove(index), prev, next })
 }
 
 /// Whether any lesson is publicly readable: published, in a published series.

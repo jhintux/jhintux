@@ -38,6 +38,9 @@ Un solo sitio, `jhintux.dev`, con una sola marca, que muestre habilidades y crez
 
 ### Publicación
 - Un script de build para Vercel instala Rust, el target wasm y una versión fija de `dx`, compila, y termina con error si algo falla o falta `index.html`. Se quita el `|| true`.
+- El binario oficial de `dx` para Linux pide glibc 2.39 y la imagen de Vercel trae 2.34: se compila en el primer build y se guarda en `.vercel/cache`.
+- El script prerenderiza por su cuenta: en `dx` 0.7.5, `dx bundle --ssg` no lo hace y `dx build --ssg` puede hacerlo antes de tiempo.
+- Una dirección que no existe devuelve 404 en vez de la portada. Los TILs, que cargan en el navegador, comparten una página (`/tils/_til`).
 - Se conserva el Deploy Hook para republicar cuando se publica una lección.
 
 ## Enfoques de publicación
@@ -52,7 +55,7 @@ A es la recomendación; se confirma al aprobar este documento. Si el build en Ve
 
 ## Verificación
 - Pruebas de Markdown; compilación web y servidor.
-- `dx bundle --web --ssg` local: existen `index.html` y las rutas de Learn, con su título en el HTML.
+- `scripts/vercel-build.sh` local: existen `index.html` y las rutas de Learn, con su título en el HTML.
 - Revisión en navegador, móvil y escritorio.
 - Preview de Vercel revisado antes de pasar a producción.
 

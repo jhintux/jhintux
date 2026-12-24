@@ -86,10 +86,7 @@ pub fn PageHead(meta: PageMeta) -> Element {
         document::Meta { name: "twitter:description", content: "{meta.description}" }
         document::Link { rel: "canonical", href: "{canonical}" }
         if let Some(ref json_ld) = meta.json_ld {
-            document::Script {
-                r#type: "application/ld+json",
-                dangerous_inner_html: "{json_ld}",
-            }
+            document::Script { r#type: "application/ld+json", "{json_ld}" }
         }
     }
 }

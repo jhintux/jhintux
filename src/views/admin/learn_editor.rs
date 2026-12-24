@@ -65,9 +65,10 @@ fn ArticleEditor(article_id: Option<String>) -> Element {
         }
     });
 
-    let load_id = article_id.clone();
-    use_effect(move || {
-        if let Some(id) = load_id.clone() {
+    // Opened by its address, the static page has an empty id until hydration ends.
+    let load_id = article_id.clone().filter(|id| !id.is_empty());
+    use_effect(use_reactive!(|load_id| {
+        if let Some(id) = load_id {
             if let Some(access) = get_access_token() {
                 spawn(async move {
                     match fetch_article_by_id(id, access).await {
@@ -88,7 +89,7 @@ fn ArticleEditor(article_id: Option<String>) -> Element {
                 });
             }
         }
-    });
+    }));
 
     if !loaded() {
         return rsx! { Loading {} };

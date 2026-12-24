@@ -19,8 +19,9 @@ const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 fn main() {
     dioxus::LaunchBuilder::new()
         .with_cfg(server_only! {{
-            let config = dioxus::server::ServeConfig::builder().enable_out_of_order_streaming();
-            // Only release builds (`dx bundle --ssg`) write pages to disk. In `dx serve` those
+            // Not streaming: a page is complete, title included, before it is written to disk.
+            let config = dioxus::server::ServeConfig::builder();
+            // Only release builds (scripts/vercel-build.sh) write pages to disk. In `dx serve` those
             // files outlive code changes and shadow nested routes.
             #[cfg(not(debug_assertions))]
             let config = config.incremental(
@@ -39,7 +40,7 @@ fn main() {
         .launch(App);
 }
 
-/// Called by `dx bundle --web --ssg` to discover routes to pre-render.
+/// Called by scripts/vercel-build.sh to discover routes to pre-render.
 #[server(endpoint = "static_routes", output = server_fn::codec::Json)]
 async fn static_routes() -> Result<Vec<String>, ServerFnError> {
     use crate::supabase::fetch_all_static_paths;
@@ -49,21 +50,15 @@ async fn static_routes() -> Result<Vec<String>, ServerFnError> {
         .map(ToString::to_string)
         .collect();
 
-    // Flat admin paths avoid dx serve nesting a static handler at /admin (which 404s
-    // sibling routes when only one page under public/admin/ has been cached).
-    routes.extend([
-        "/admin-login".to_string(),
-        "/admin-learn".to_string(),
-        "/admin-learn-new".to_string(),
-        "/admin-learn-edit".to_string(),
-    ]);
+    // A TIL loads in the browser, so one page in its loading state serves every `/tils/:id`
+    // (see the rewrite in vercel.json).
+    routes.push(Route::TilDetail { id: "_til".to_string() }.to_string());
 
-    match fetch_all_static_paths().await {
-        Ok(dynamic) => routes.extend(dynamic),
-        Err(e) => {
-            eprintln!("static_routes: failed to fetch learn paths: {e}");
-        }
-    }
+    // Fail the build rather than publish the site without its lessons.
+    let lessons = fetch_all_static_paths()
+        .await
+        .map_err(|e| ServerFnError::new(format!("could not list the lessons: {e}")))?;
+    routes.extend(lessons);
 
     routes.sort();
     routes.dedup();

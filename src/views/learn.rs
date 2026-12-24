@@ -3,7 +3,7 @@ use crate::components::{
 };
 use crate::route::Route;
 use crate::supabase::{
-    fetch_article, fetch_articles_for_series, fetch_series_by_slug, fetch_series_list,
+    fetch_articles_for_series, fetch_lesson, fetch_series_by_slug, fetch_series_list, Lesson,
 };
 use dioxus::prelude::*;
 
@@ -30,7 +30,7 @@ fn Disclaimer() -> Element {
 
 #[component]
 pub fn Learn() -> Element {
-    let series = use_resource(|| fetch_series_list(false, None));
+    let series = use_server_future(|| fetch_series_list(false, None))?;
 
     rsx! {
         PageHead {
@@ -75,11 +75,13 @@ pub fn Learn() -> Element {
 
 #[component]
 pub fn LearnSeries(series_slug: String) -> Element {
-    let data = use_resource(use_reactive!(|series_slug| async move {
+    let data = use_server_future(use_reactive!(|series_slug| async move {
         let series = fetch_series_by_slug(series_slug).await?;
-        let articles = fetch_articles_for_series(series.id.clone(), false, None).await?;
+        let mut articles = fetch_articles_for_series(series.id.clone(), false, None).await?;
+        // The list shows no lesson text; do not write it into the page's data.
+        articles.iter_mut().for_each(|a| a.body.clear());
         Ok::<_, dioxus::CapturedError>((series, articles))
-    }));
+    }))?;
 
     rsx! {
         div { class: PAGE_CLASS,
@@ -145,24 +147,16 @@ pub fn LearnSeries(series_slug: String) -> Element {
 
 #[component]
 pub fn LearnArticle(series_slug: String, article_slug: String) -> Element {
-    // Prev/next stay on this route, so the fetches must follow the props.
-    let nav_slug = series_slug.clone();
-    let data = use_resource(use_reactive!(|series_slug, article_slug| fetch_article(
+    // Prev/next stay on this route, so the fetch must follow the props.
+    let data = use_server_future(use_reactive!(|series_slug, article_slug| fetch_lesson(
         series_slug,
         article_slug
-    )));
-
-    // Sibling articles for prev/next
-    let nav_data = use_resource(use_reactive!(|nav_slug| async move {
-        let series = fetch_series_by_slug(nav_slug).await?;
-        let articles = fetch_articles_for_series(series.id.clone(), false, None).await?;
-        Ok::<_, dioxus::CapturedError>((series.slug, articles))
-    }));
+    )))?;
 
     rsx! {
         div { class: PAGE_CLASS,
             match &*data.read() {
-                Some(Ok((series, article))) => {
+                Some(Ok(Lesson { series, article, prev, next })) => {
                     let description = article
                         .meta_description
                         .clone()
@@ -206,42 +200,28 @@ pub fn LearnArticle(series_slug: String, article_slug: String) -> Element {
                         Disclaimer {}
                         MarkdownBody { markdown: article.body.clone() }
                         Disclaimer {}
-                        // Prev / next
-                        {
-                            let current = article.slug.clone();
-                            match &*nav_data.read() {
-                                Some(Ok((s_slug, articles))) => {
-                                    let idx = articles.iter().position(|a| a.slug == current);
-                                    let prev = idx.and_then(|i| i.checked_sub(1)).and_then(|i| articles.get(i));
-                                    let next = idx.and_then(|i| articles.get(i + 1));
-                                    rsx! {
-                                        nav { class: "flex justify-between gap-4 border-t border-clay pt-6",
-                                            if let Some(p) = prev {
-                                                Link {
-                                                    to: Route::LearnArticle {
-                                                        series_slug: s_slug.clone(),
-                                                        article_slug: p.slug.clone(),
-                                                    },
-                                                    class: TEXT_LINK_CLASS,
-                                                    "← {p.title}"
-                                                }
-                                            } else {
-                                                span {}
-                                            }
-                                            if let Some(n) = next {
-                                                Link {
-                                                    to: Route::LearnArticle {
-                                                        series_slug: s_slug.clone(),
-                                                        article_slug: n.slug.clone(),
-                                                    },
-                                                    class: "text-right {TEXT_LINK_CLASS}",
-                                                    "{n.title} →"
-                                                }
-                                            }
-                                        }
-                                    }
-                                },
-                                _ => rsx! {},
+                        nav { class: "flex justify-between gap-4 border-t border-clay pt-6",
+                            if let Some((slug, title)) = prev {
+                                Link {
+                                    to: Route::LearnArticle {
+                                        series_slug: series.slug.clone(),
+                                        article_slug: slug.clone(),
+                                    },
+                                    class: TEXT_LINK_CLASS,
+                                    "← {title}"
+                                }
+                            } else {
+                                span {}
+                            }
+                            if let Some((slug, title)) = next {
+                                Link {
+                                    to: Route::LearnArticle {
+                                        series_slug: series.slug.clone(),
+                                        article_slug: slug.clone(),
+                                    },
+                                    class: "text-right {TEXT_LINK_CLASS}",
+                                    "{title} →"
+                                }
                             }
                         }
                     }
