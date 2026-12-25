@@ -15,6 +15,16 @@ Based on MIT-licensed code from shadcn: https://github.com/shadcn-ui/ui
 */
 
 :root {
+    /* JHINTUX foundations. Source: Figma file ZqaPwGqXJzWYiO345ofm91, frame 2:12. See .cursor/skills/jhintux-brand/SKILL.md */
+    --jh-ink: #11120f;
+    --jh-forest: #4e6851;
+    --jh-sand: #dcc9a9;
+    --jh-brick: #b83a2d;
+    --jh-paper: #f4efe6;
+    --jh-clay: #e8d8c9;
+    --jh-slate: #4b607f;
+    --jh-ember: #f3701e;
+
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -124,6 +134,18 @@ Based on MIT-licensed code from shadcn: https://github.com/shadcn-ui/ui
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    --color-ink: var(--jh-ink);
+    --color-forest: var(--jh-forest);
+    --color-sand: var(--jh-sand);
+    --color-brick: var(--jh-brick);
+    --color-paper: var(--jh-paper);
+    --color-clay: var(--jh-clay);
+    --color-slate: var(--jh-slate);
+    --color-ember: var(--jh-ember);
+    --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    --font-brand-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --radius-swatch: 10px;
     
     /* Animation definitions */
     --animate-slide-in-from-right: slide-in-from-right 0.2s ease-out;
@@ -143,4 +165,85 @@ Based on MIT-licensed code from shadcn: https://github.com/shadcn-ui/ui
         from { transform: translateX(0); }
         to { transform: translateX(100%); }
     }
+}
+
+/* Learn article markdown */
+.learn-md {
+    line-height: 1.75;
+    color: inherit;
+    font-size: 1.05rem;
+}
+.learn-md h1,
+.learn-md h2,
+.learn-md h3,
+.learn-md h4 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-top: 1.75em;
+    margin-bottom: 0.6em;
+    line-height: 1.25;
+}
+.learn-md h1 { font-size: 1.875rem; }
+.learn-md h2 { font-size: 1.5rem; }
+.learn-md h3 { font-size: 1.25rem; }
+.learn-md p { margin: 0.9em 0; }
+.learn-md ul,
+.learn-md ol {
+    margin: 0.9em 0;
+    padding-left: 1.4em;
+}
+.learn-md ul { list-style: disc; }
+.learn-md ol { list-style: decimal; }
+.learn-md li { margin: 0.35em 0; }
+.learn-md blockquote {
+    margin: 1.2em 0;
+    padding: 0.6em 1em;
+    border-left: 3px solid var(--jh-forest);
+    color: var(--jh-forest);
+    background: transparent;
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+.learn-md a {
+    color: var(--jh-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--jh-ember);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+}
+.learn-md code {
+    font-family: var(--font-brand-mono);
+    font-size: 0.9em;
+    background: var(--jh-clay);
+    padding: 0.15em 0.4em;
+    border-radius: 0.35rem;
+}
+.learn-md pre {
+    overflow-x: auto;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: var(--jh-ink);
+    color: var(--jh-paper);
+    margin: 1.2em 0;
+}
+.learn-md pre code {
+    background: transparent;
+    padding: 0;
+    color: inherit;
+}
+.learn-md hr {
+    border: none;
+    border-top: 1px solid var(--jh-clay);
+    margin: 2em 0;
+}
+.learn-md table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.2em 0;
+    font-size: 0.95rem;
+}
+.learn-md th,
+.learn-md td {
+    border: 1px solid var(--jh-clay);
+    padding: 0.5em 0.75em;
+    text-align: left;
 }

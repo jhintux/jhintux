@@ -1,54 +1,86 @@
-// The dioxus prelude contains a ton of common items used in dioxus apps. It's a good idea to import wherever you
-// need dioxus
 use dioxus::prelude::*;
 
-/// Define a components module that contains all shared components for our app.
 mod components;
-/// Define a views module that contains the UI for all Layouts and Routes for our app.
 mod views;
 mod route;
 mod utils;
 mod contentful;
+mod supabase;
+mod markdown;
+mod auth_store;
 
 use dioxus_google_fonts::google_fonts;
 use route::Route;
 
-// We can import assets in dioxus with the `asset!` macro. This macro takes a path to an asset relative to the crate root.
-// The macro returns an `Asset` type that will display as the path to the asset in the browser or a local path in desktop bundles.
 const FAVICON: Asset = asset!("/assets/favicon.ico");
-// The asset macro also minifies some assets like CSS and JS to make bundled smaller
 const MAIN_CSS: Asset = asset!("/assets/styling/main.css");
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 
 fn main() {
-    // The `launch` function is the main entry point for a dioxus app. It takes a component and renders it with the platform feature
-    // you have enabled
-    dioxus::launch(App);
+    dioxus::LaunchBuilder::new()
+        .with_cfg(server_only! {{
+            // Not streaming: a page is complete, title included, before it is written to disk.
+            let config = dioxus::server::ServeConfig::builder();
+            // Only release builds (scripts/vercel-build.sh) write pages to disk. In `dx serve` those
+            // files outlive code changes and shadow nested routes.
+            #[cfg(not(debug_assertions))]
+            let config = config.incremental(
+                dioxus::server::IncrementalRendererConfig::new()
+                    .static_dir(
+                        std::env::current_exe()
+                            .unwrap()
+                            .parent()
+                            .unwrap()
+                            .join("public"),
+                    )
+                    .clear_cache(false),
+            );
+            config
+        }})
+        .launch(App);
 }
 
-/// App is the main component of our app. Components are the building blocks of dioxus apps. Each component is a function
-/// that takes some props and returns an Element. In this case, App takes no props because it is the root of our app.
-///
-/// Components should be annotated with `#[component]` to support props, better error messages, and autocomplete
+/// Called by scripts/vercel-build.sh to discover routes to pre-render.
+#[server(endpoint = "static_routes", output = server_fn::codec::Json)]
+async fn static_routes() -> Result<Vec<String>, ServerFnError> {
+    use crate::supabase::fetch_all_static_paths;
+
+    let mut routes: Vec<String> = Route::static_routes()
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+
+    // A TIL loads in the browser, so one page in its loading state serves every `/tils/:id`
+    // (see the rewrite in vercel.json).
+    routes.push(Route::TilDetail { id: "_til".to_string() }.to_string());
+
+    // Fail the build rather than publish the site without its lessons.
+    let lessons = fetch_all_static_paths()
+        .await
+        .map_err(|e| ServerFnError::new(format!("could not list the lessons: {e}")))?;
+    routes.extend(lessons);
+
+    routes.sort();
+    routes.dedup();
+    Ok(routes)
+}
+
 #[component]
 fn App() -> Element {
-    // The `rsx!` macro lets us define HTML inside of rust. It expands to an Element with all of our HTML inside.
     rsx! {
-        // In addition to element and text (which we will see later), rsx can contain other components. In this case,
-        // we are using the `document::Link` component to add a link to our favicon and main CSS file into the head of our app.
         document::Link { rel: "icon", href: FAVICON }
-        document::Link { rel: "stylesheet", href: MAIN_CSS }
         document::Link { rel: "stylesheet", href: TAILWIND_CSS }
+        document::Link { rel: "stylesheet", href: MAIN_CSS }
 
         {
             google_fonts!([
+                ("Manrope", wght = ["400", "800"]),
+                ("IBM Plex Mono", wght = ["600"]),
                 ("DM Sans", wght = ["300", "400", "500"]),
                 ("DM Mono", wght = ["400", "500"]),
             ])
         }
 
-        // The router component renders the route enum we defined above. It will handle synchronization of the URL and render
-        // the layouts and components for the active route.
         Router::<Route> {}
     }
 }

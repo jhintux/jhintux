@@ -1,18 +1,7 @@
-use crate::components::{Error, Loading, PortfolioTag, SectionLabel};
-use crate::contentful::{fetch_til, Til};
+use crate::components::{Error, Loading, PortfolioTag, SectionLabel, SECTION_CLASS};
+use crate::contentful::{fetch_til, fetch_tils, Til};
 use crate::route::Route;
 use dioxus::prelude::*;
-
-fn tag_class(tag: &str) -> String {
-    match tag {
-        "Rust" => "bg-orange-50 text-orange-700 border-orange-100 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/30",
-        "Dioxus" => "bg-blue-50 text-blue-700 border-blue-100 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30",
-        "Architecture" => "bg-violet-50 text-violet-700 border-violet-100 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30",
-        "PostgreSQL" => "bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
-        _ => "bg-zinc-50 text-zinc-500 border-zinc-100 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700",
-    }
-    .to_string()
-}
 
 fn format_til_date(date: &str) -> String {
     let parts: Vec<&str> = date.split('-').collect();
@@ -46,7 +35,7 @@ fn TilRow(til: Til) -> Element {
     let formatted_date = format_til_date(&til.date);
     rsx! {
         div {
-            class: "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-3 px-4 border border-zinc-100 rounded-xl hover:border-zinc-200 hover:bg-zinc-50/50 transition-all duration-150 cursor-pointer group dark:border-zinc-800 dark:hover:border-zinc-700 dark:hover:bg-zinc-900/60",
+            class: "group flex cursor-pointer flex-col gap-3 rounded-xl border border-clay bg-paper px-5 py-4 sm:flex-row sm:items-center sm:justify-between",
             onclick: move |_| {
                 nav.push(Route::TilDetail { id: til_id.clone() });
             },
@@ -60,21 +49,20 @@ fn TilRow(til: Til) -> Element {
                     stroke_width: "2",
                     stroke_linecap: "round",
                     stroke_linejoin: "round",
-                    class: "text-zinc-300 group-hover:text-zinc-500 shrink-0 transition-colors duration-150 dark:text-zinc-600 dark:group-hover:text-zinc-300",
+                    class: "shrink-0 text-ink transition-colors duration-150 group-hover:text-ember",
                     line { x1: "5", y1: "12", x2: "19", y2: "12" }
                     polyline { points: "12 5 19 12 12 19" }
                 }
-                span { class: "text-sm text-zinc-700 break-words whitespace-normal leading-6 dark:text-zinc-200", "{til.title}" }
+                span { class: "break-words font-display text-xl font-extrabold leading-snug text-ink group-hover:underline group-hover:decoration-ember group-hover:decoration-2 group-hover:underline-offset-4", "{til.title}" }
             }
             div { class: "flex flex-wrap items-center gap-2 sm:gap-3 sm:shrink-0 sm:ml-4",
                 for tag in til.tags.iter() {
                     PortfolioTag {
                         key: "{tag}",
                         label: tag.to_string(),
-                        class: tag_class(tag.as_str()),
                     }
                 }
-                span { class: "text-sm text-zinc-400 whitespace-nowrap dark:text-zinc-500", "{formatted_date}" }
+                span { class: "whitespace-nowrap font-brand-mono text-[13px] font-semibold text-forest", "{formatted_date}" }
             }
         }
     }
@@ -85,7 +73,7 @@ pub fn TilsSection(tils: Vec<Til>) -> Element {
     rsx! {
         section {
             id: "TILs",
-            class: "px-8 py-10 border-b border-zinc-100 dark:border-zinc-800",
+            class: "{SECTION_CLASS}",
             SectionLabel { cms: true, "TILs — today I learned" }
             div { class: "flex flex-col gap-2",
                 for til in tils {
@@ -95,7 +83,7 @@ pub fn TilsSection(tils: Vec<Til>) -> Element {
                     }
                 }
             }
-            p { class: "text-sm text-zinc-400 mt-4 dark:text-zinc-500",
+            p { class: "font-display text-[22px] font-normal leading-snug text-forest",
                 "Short notes on things I pick up while learning Rust, Java, and systems programming."
             }
         }
@@ -104,44 +92,41 @@ pub fn TilsSection(tils: Vec<Til>) -> Element {
 
 #[component]
 pub fn TilDetail(id: String) -> Element {
-    let til_resource = use_resource({
-        let id = id.clone();
-        move || fetch_til(id.clone())
-    });
+    // The static page starts with a placeholder id and gets the real one after hydration.
+    let til_resource = use_resource(use_reactive!(|id| fetch_til(id)));
 
     rsx! {
-        main { class: "px-8 py-8",
+        div { class: "px-6 py-12 md:px-[72px]",
             match &*til_resource.read() {
                 Some(Ok(til)) => rsx! {
-                    section { class: "max-w-5xl mx-auto flex flex-col gap-6",
-                        div { class: "flex flex-col gap-4 md:flex-row md:items-center md:justify-between",
-                            div { class: "flex flex-col items-start gap-2 md:flex-row md:items-end md:gap-4",
-                                h1 { class: "text-4xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100",
-                                    "{til.title}"
-                                }
-                                span { class: "text-base text-zinc-500 dark:text-zinc-400 md:pb-1",
-                                    "{format_til_date(&til.date)}"
-                                }
+                    section { class: "mx-auto flex max-w-3xl flex-col gap-8",
+                        div { class: "flex flex-col gap-4",
+                            p { class: "font-brand-mono text-base font-semibold uppercase tracking-[2.4px] text-forest",
+                                "TIL"
                             }
-
+                            h1 { class: "font-display text-[32px] font-extrabold leading-none text-ink sm:text-[48px]",
+                                "{til.title}"
+                            }
+                            span { class: "font-brand-mono text-[15px] font-semibold text-forest",
+                                "{format_til_date(&til.date)}"
+                            }
                             div { class: "flex flex-wrap items-center gap-2",
                                 for tag in til.tags.iter() {
                                     PortfolioTag {
                                         key: "{tag}",
                                         label: tag.to_string(),
-                                        class: tag_class(tag.as_str()),
                                     }
                                 }
                             }
                         }
 
-                        article { class: "min-h-[520px] w-full p-4 sm:p-6 md:p-8 text-base leading-7 md:leading-8 text-zinc-700 whitespace-pre-wrap dark:text-zinc-200",
+                        article { class: "whitespace-pre-wrap font-display text-base leading-7 text-ink",
                             "{til.article}"
                         }
                     }
                 },
-                Some(Err(e)) => rsx! { Error { error: e.to_string() } },
-                None => rsx! { Loading {} },
+                Some(Err(e)) => rsx! { Error { error: e.to_string(), inline: true } },
+                None => rsx! { Loading { inline: true } },
             }
         }
     }
@@ -149,7 +134,13 @@ pub fn TilDetail(id: String) -> Element {
 
 #[component]
 pub fn Tils() -> Element {
+    let tils = use_resource(|| fetch_tils(Some(100), None));
+
     rsx! {
-        
+        match &*tils.read() {
+            Some(Ok(tils)) => rsx! { TilsSection { tils: tils.clone() } },
+            Some(Err(e)) => rsx! { Error { error: e.to_string() } },
+            None => rsx! { Loading {} },
+        }
     }
 }

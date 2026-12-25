@@ -1,0 +1,8 @@
+# Minimal config so `supabase db push` can find migrations/.
+# Local Docker stack is optional; remote pushes use SUPABASE_DB_URL.
+
+project_id = "jhintux"
+
+[db]
+port = 54322
+major_version = 15

@@ -1,4 +1,4 @@
-use crate::components::{PortfolioTag, SectionLabel};
+use crate::components::{PortfolioTag, SectionLabel, SECTION_CLASS};
 use dioxus::prelude::*;
 
 #[derive(PartialEq, Clone)]
@@ -74,33 +74,36 @@ fn experience() -> Vec<ExperienceEntry> {
 #[component]
 fn ExperienceItem(entry: ExperienceEntry, is_last: bool) -> Element {
     let border = if !is_last {
-        "flex gap-4 sm:gap-6 py-5 border-b border-zinc-100 dark:border-zinc-800"
+        "flex gap-4 border-b border-clay py-6 sm:gap-6"
     } else {
-        "flex gap-4 sm:gap-6 py-5"
+        "flex gap-4 py-6 sm:gap-6"
     };
 
     rsx! {
         div {
             class: "{border}",
-            div { class: "flex flex-col items-center pt-[6px] min-w-[16px]",
-                div { class: "w-2 h-2 rounded-full bg-zinc-300 shrink-0 dark:bg-zinc-600" }
+            div { class: "flex min-w-[16px] flex-col items-center pt-[6px]",
+                div { class: "h-2 w-2 shrink-0 rounded-full bg-forest" }
                 if !is_last {
-                    div { class: "w-px flex-1 bg-zinc-100 mt-2 dark:bg-zinc-800" }
+                    div { class: "mt-2 w-px flex-1 bg-clay" }
                 }
             }
-            div { class: "flex-1",
-                p { class: "text-sm text-zinc-400 mb-1.5 dark:text-zinc-500", "{entry.period}" }
-                div { class: "flex items-baseline gap-2 mb-0.5",
-                    h3 { class: "text-base font-medium text-zinc-900 dark:text-zinc-100", "{entry.role}" }
+            div { class: "flex min-w-0 flex-1 flex-col gap-2",
+                p { class: "font-brand-mono text-[13px] font-semibold uppercase tracking-[2.4px] text-forest",
+                    "{entry.period}"
                 }
-                p { class: "text-sm text-zinc-500 mb-2 dark:text-zinc-400", "{entry.company} · {entry.location}" }
-                p { class: "text-sm text-zinc-400 leading-relaxed mb-3 dark:text-zinc-500", "{entry.description}" }
-                div { class: "flex flex-wrap gap-1.5",
+                h3 { class: "font-display text-2xl font-extrabold leading-tight text-ink",
+                    "{entry.role}"
+                }
+                p { class: "font-brand-mono text-[15px] font-semibold text-forest",
+                    "{entry.company} · {entry.location}"
+                }
+                p { class: "font-display text-[22px] font-normal leading-snug text-forest",
+                    "{entry.description}"
+                }
+                div { class: "flex flex-wrap gap-2 pt-1",
                     for tag in entry.tags.iter() {
-                        PortfolioTag {
-                            label: tag.clone(),
-                            class: "bg-zinc-50 text-zinc-400 border-zinc-100 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700".to_string(),
-                        }
+                        PortfolioTag { label: tag.clone() }
                     }
                 }
             }
@@ -116,7 +119,7 @@ pub fn ExperienceSection() -> Element {
     rsx! {
         section {
             id: "experience",
-            class: "px-8 py-10 border-b border-zinc-100 dark:border-zinc-800",
+            class: "{SECTION_CLASS}",
             SectionLabel { cms: false, "Experience" }
             div {
                 for (i, item) in entries.into_iter().enumerate() {

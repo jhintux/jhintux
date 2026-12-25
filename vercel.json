@@ -1,15 +1,7 @@
 {
-    "version": 2,
-    "builds": [
-        {
-            "src": "/target/dx/jhintux/release/web/**",
-            "use": "@vercel/static"
-        }
-    ],
-    "routes": [
-        {
-            "src": "/(.*)",
-            "dest": "/target/dx/jhintux/release/web/public/$1"
-        }
-    ]
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "./scripts/vercel-build.sh",
+  "outputDirectory": "target/dx/jhintux/release/web/public",
+  "rewrites": [{ "source": "/tils/:id", "destination": "/tils/_til/index.html" }]
 }

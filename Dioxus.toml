@@ -2,8 +2,8 @@
 
 [web.app]
 
-# HTML title tag content
-title = "jhintux"
+# HTML title tag content (overridden per-route via document::Title)
+title = "Jhintux"
 
 # include `assets` in web platform
 [web.resource]

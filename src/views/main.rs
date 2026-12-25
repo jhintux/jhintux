@@ -1,15 +1,19 @@
-use crate::components::{Footer, PortfolioNav};
+use crate::components::{Footer, Loading, PortfolioNav};
 use crate::route::Route;
 use dioxus::prelude::*;
 
 #[component]
 pub fn Main() -> Element {
     rsx! {
-        div { class: "min-h-screen bg-white font-sans text-base antialiased text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100",
-            div { class: "mx-4 min-h-screen flex flex-col",
+        div { class: "min-h-screen bg-paper font-display text-base text-ink antialiased",
+            div { class: "flex min-h-screen flex-col",
                 PortfolioNav {}
                 main { class: "flex-1",
-                    Outlet::<Route> {}
+                    // Keeps the menu and footer in place while a page waits for its data.
+                    SuspenseBoundary {
+                        fallback: |_| rsx! { Loading {} },
+                        Outlet::<Route> {}
+                    }
                 }
                 Footer {}
             }

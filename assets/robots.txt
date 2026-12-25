@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin-login
+Disallow: /admin-learn
+Disallow: /admin-learn-new
+Disallow: /admin-learn-edit
+
+Sitemap: https://www.jhintux.dev/sitemap.xml

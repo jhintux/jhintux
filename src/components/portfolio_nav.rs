@@ -1,8 +1,18 @@
+use crate::components::{BrandButton, ButtonKind};
 use crate::route::Route;
+use crate::supabase::has_published_articles;
 use crate::utils::scroll_to_id;
 use dioxus::prelude::*;
 
 const NAV_LINKS: &[&str] = &["about", "projects", "experience", "TILs"];
+
+fn nav_link_class(active: bool) -> &'static str {
+    if active {
+        "font-brand-mono text-sm font-semibold uppercase tracking-[2.4px] text-ink"
+    } else {
+        "font-brand-mono text-sm font-semibold uppercase tracking-[2.4px] text-forest transition-colors duration-150 hover:text-ink hover:underline hover:decoration-ember hover:decoration-2 hover:underline-offset-4"
+    }
+}
 
 #[component]
 pub fn PortfolioNav() -> Element {
@@ -10,6 +20,14 @@ pub fn PortfolioNav() -> Element {
     let route = use_route::<Route>();
     let mut home_active = use_signal(|| "about".to_string());
     let mut mobile_menu_open = use_signal(|| false);
+    // "learn" joins the menu once there is a lesson to read. On error it stays out.
+    let has_lessons = use_resource(has_published_articles);
+    let show_learn = matches!(&*has_lessons.read(), Some(Ok(true)));
+    let links: Vec<&'static str> = NAV_LINKS
+        .iter()
+        .copied()
+        .chain(show_learn.then_some("learn"))
+        .collect();
 
     let highlight = match route {
         Route::Home {} => home_active(),
@@ -17,33 +35,41 @@ pub fn PortfolioNav() -> Element {
         Route::TilDetail { .. } => "TILs".to_string(),
         Route::Experience {} => "experience".to_string(),
         Route::Tils {} => "TILs".to_string(),
+        Route::Learn {} | Route::LearnSeries { .. } | Route::LearnArticle { .. } => {
+            "learn".to_string()
+        }
+        Route::AdminLogin {}
+        | Route::AdminLearn {}
+        | Route::AdminLearnNew {}
+        | Route::AdminLearnEdit { .. } => String::new(),
     };
 
     rsx! {
         div {
-            class: "sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-zinc-100 dark:bg-zinc-950/90 dark:border-zinc-800",
+            class: "sticky top-0 z-50 border-b border-clay bg-paper/95 backdrop-blur-sm",
             nav {
-                class: "flex items-center justify-between px-4 py-4 sm:px-8",
+                class: "flex items-center justify-between px-6 py-4 md:px-[72px]",
                 button {
-                    class: "text-base font-semibold tracking-tight text-zinc-900 cursor-pointer dark:text-zinc-100",
-                    onclick: move |_| {nav.push(Route::Home {}); },
+                    class: "cursor-pointer font-display text-2xl font-extrabold tracking-tight text-ink",
+                    onclick: move |_| { nav.push(Route::Home {}); },
                     "JT"
                 }
-                div { class: "hidden md:flex items-center gap-8",
-                    for link in NAV_LINKS.iter().copied() {
+                div { class: "hidden items-center gap-8 md:flex",
+                    for link in links.iter().copied() {
                         button {
-                            class: if highlight == link {
-                                "text-sm transition-colors duration-150 text-zinc-900 font-medium dark:text-zinc-100"
-                            } else {
-                                "text-sm transition-colors duration-150 text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200"
-                            },
+                            class: nav_link_class(highlight == link),
                             onclick: {
                                 let link = link.to_string();
                                 move |_| {
-                                    *home_active.write() = link.clone();
-                                    nav.push(Route::Home {});
-                                    let id = link.clone();
-                                    scroll_to_id(&id);
+                                    if link == "learn" {
+                                        nav.push(Route::Learn {});
+                                        *mobile_menu_open.write() = false;
+                                    } else {
+                                        *home_active.write() = link.clone();
+                                        nav.push(Route::Home {});
+                                        scroll_to_id(&link);
+                                        *mobile_menu_open.write() = false;
+                                    }
                                 }
                             },
                             "{link}"
@@ -51,18 +77,18 @@ pub fn PortfolioNav() -> Element {
                     }
                 }
                 div { class: "flex items-center gap-2 sm:gap-3",
-                    button {
-                        class: "text-sm px-3 py-1.5 sm:px-4 border border-zinc-200 rounded-lg text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300 transition-all duration-150 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:border-zinc-600",
+                    BrandButton {
+                        kind: ButtonKind::Secondary,
                         onclick: move |_| {
                             *home_active.write() = "contact".to_string();
                             nav.push(Route::Home {});
                             scroll_to_id("contact");
                             *mobile_menu_open.write() = false;
                         },
-                        "contact"
+                        "Contact"
                     }
                     button {
-                        class: "md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300 transition-all duration-150 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:border-zinc-600",
+                        class: "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-ink bg-paper text-ink md:hidden",
                         "aria-label": "Open navigation menu",
                         onclick: move |_| *mobile_menu_open.write() = !mobile_menu_open(),
                         svg {
@@ -82,23 +108,27 @@ pub fn PortfolioNav() -> Element {
                 }
             }
             if mobile_menu_open() {
-                div { class: "md:hidden border-t border-zinc-100 px-4 pb-4 pt-3 dark:border-zinc-800",
+                div { class: "border-t border-clay px-6 pb-4 pt-3 md:hidden",
                     div { class: "flex flex-col gap-2",
-                        for link in NAV_LINKS.iter().copied() {
+                        for link in links.iter().copied() {
                             button {
                                 class: if highlight == link {
-                                    "text-left text-zinc-900 font-medium px-3 py-2 rounded-lg bg-zinc-100 dark:text-zinc-100 dark:bg-zinc-800"
+                                    "rounded-full bg-forest px-3 py-2 text-left font-brand-mono text-sm font-semibold uppercase tracking-[2.4px] text-paper"
                                 } else {
-                                    "text-left text-zinc-500 px-3 py-2 rounded-lg hover:bg-zinc-50 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
+                                    "rounded-full px-3 py-2 text-left font-brand-mono text-sm font-semibold uppercase tracking-[2.4px] text-forest hover:text-ink hover:underline hover:decoration-ember hover:decoration-2 hover:underline-offset-4"
                                 },
                                 onclick: {
                                     let link = link.to_string();
                                     move |_| {
-                                        *home_active.write() = link.clone();
-                                        nav.push(Route::Home {});
-                                        let id = link.clone();
-                                        scroll_to_id(&id);
-                                        *mobile_menu_open.write() = false;
+                                        if link == "learn" {
+                                            nav.push(Route::Learn {});
+                                            *mobile_menu_open.write() = false;
+                                        } else {
+                                            *home_active.write() = link.clone();
+                                            nav.push(Route::Home {});
+                                            scroll_to_id(&link);
+                                            *mobile_menu_open.write() = false;
+                                        }
                                     }
                                 },
                                 "{link}"

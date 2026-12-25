@@ -1,3 +1,6 @@
+mod brand;
+pub use brand::{button_class, BrandButton, BrandLink, ButtonKind, SECTION_CLASS, TEXT_LINK_CLASS};
+
 mod footer;
 pub use footer::Footer;
 
@@ -15,3 +18,9 @@ pub use loading::Loading;
 
 mod error;
 pub use error::Error;
+
+mod markdown_body;
+pub use markdown_body::MarkdownBody;
+
+mod page_head;
+pub use page_head::{article_json_ld, PageHead, PageMeta};
