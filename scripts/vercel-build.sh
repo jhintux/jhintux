@@ -28,6 +28,16 @@ done
 export SITE_URL="${SITE_URL:-https://www.jhintux.dev}"
 [[ -n "${SUPABASE_URL:-}" ]] || fail "SUPABASE_URL is not set"
 [[ -n "${SUPABASE_ANON_KEY:-}" ]] || fail "SUPABASE_ANON_KEY is not set"
+# Both end up in files anyone can download, so refuse a database password or a secret key.
+[[ "$SUPABASE_URL" =~ ^https?://[^@]+$ ]] ||
+  fail "SUPABASE_URL must be the project URL (https://<ref>.supabase.co), not the database one"
+python3 - <<'PY' || fail "SUPABASE_ANON_KEY must be the publishable key, not a secret one"
+import base64, os, sys
+key = os.environ["SUPABASE_ANON_KEY"]
+payload = key.split(".")[1] if key.count(".") == 2 else ""
+role = base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
+sys.exit(key.startswith("sb_secret_") or b"service_role" in role)
+PY
 
 echo "==> Listing published pages for $SITE_URL"
 sitemap="$(mktemp)"
