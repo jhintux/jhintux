@@ -3,7 +3,7 @@
 #
 # Prerequisites:
 #   - supabase CLI: https://supabase.com/docs/guides/cli
-#   - .env with SUPABASE_DB_URL (see .env.example)
+#   - the project linked (`supabase link --project-ref <ref>`), or SUPABASE_DB_URL in .env
 #
 # Usage (from repo root):
 #   ./scripts/migrate.sh
@@ -24,10 +24,15 @@ else
   exit 1
 fi
 
-if [[ -z "${SUPABASE_DB_URL:-}" ]]; then
-  echo "SUPABASE_DB_URL is required in .env" >&2
-  echo "Dashboard → Project Settings → Database → Connection string (URI)." >&2
-  echo "Use the Session mode URI; percent-encode special characters in the password." >&2
+# Without a connection string, use the project linked with `supabase link`.
+if [[ -n "${SUPABASE_DB_URL:-}" ]]; then
+  TARGET=(--db-url "$SUPABASE_DB_URL")
+elif [[ -s supabase/.temp/project-ref ]]; then
+  TARGET=(--linked)
+  echo "Using the linked project $(cat supabase/.temp/project-ref)"
+else
+  echo "Link the project first: supabase link --project-ref <ref>" >&2
+  echo "Or set SUPABASE_DB_URL in .env (Dashboard → Connect → Session mode URI)." >&2
   exit 1
 fi
 
@@ -54,4 +59,4 @@ for arg in "$@"; do
 done
 
 echo "Pushing migrations from supabase/migrations/ …"
-exec supabase db push --db-url "$SUPABASE_DB_URL" --yes ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}
+exec supabase db push "${TARGET[@]}" --yes ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}

@@ -6,7 +6,7 @@
 
 1. Create a project at [supabase.com/dashboard](https://supabase.com/dashboard)
 2. Copy [`.env.example`](../.env.example) → `.env` and fill `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_DB_URL` (Database → Connection string → URI)
-3. Apply schema: `./scripts/migrate.sh` (requires [Supabase CLI](https://supabase.com/docs/guides/cli); use `--dry-run` first if you want)
+3. Link the project once with `supabase link --project-ref <ref>` (then `SUPABASE_DB_URL` can stay empty) and apply the schema: `./scripts/migrate.sh` (requires [Supabase CLI](https://supabase.com/docs/guides/cli); use `--dry-run` first if you want)
 4. Authentication → Providers → enable **Email**, and turn **off** “Confirm email” if you create users manually (avoids magic-link / OTP email limits)
 5. Authentication → Users → **Add user** → create your admin with email + password (Auto Confirm User)
 6. Make yourself an admin. Dashboard → SQL Editor (without this the admin panel shows nothing and cannot save):
